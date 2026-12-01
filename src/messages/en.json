@@ -44,6 +44,9 @@
 
   "sidebar.academicWorkspace": "Academic workspace",
   "sidebar.accountSettings": "Account settings",
+  "sidebar.switchAccount": "Switch account",
+  "sidebar.noSavedAccounts": "No saved accounts",
+  "sidebar.addAccount": "Add account",
   "sidebar.theme.dark": "Dark mode",
   "sidebar.theme.light": "Light mode",
   "sidebar.logout": "Log out",
@@ -220,6 +223,7 @@
   "auth.login.badge": "Welcome back",
   "auth.login.title": "Sign in to your account",
   "auth.login.description": "Use your email or Google account to return to your workspace.",
+  "auth.login.addAccountPrompt": "Sign in with email and password, or choose the Google account you want to add.",
   "auth.login.passwordPlaceholder": "Enter your password",
   "auth.login.submit": "Sign in",
   "auth.login.google": "Continue with Google",

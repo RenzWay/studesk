@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +13,12 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
-import { auth } from "@/firebase/firebase";
+import {
+  auth,
+  prepareAccountAuth,
+  signInWithGoogleAccount,
+} from "@/firebase/firebase";
+import { saveAccount } from "@/firebase/accountManager";
 import { getAuthErrorMessageId } from "@/lib/authErrorMessage";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,9 +32,21 @@ export default function LoginPage() {
   const [errorId, setErrorId] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [addAccountMode, setAddAccountMode] = useState(false);
+
+  useEffect(() => {
+    setAddAccountMode(
+      new URLSearchParams(window.location.search).get("addAccount") === "true",
+    );
+  }, []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const reloadDashboardWithActiveAccount = () => {
+    // Firebase auth is selected from localStorage during module initialization.
+    window.location.href = "/pages/dashboard"; // eslint-disable-line @next/next/no-location-assign-relative-destination
   };
 
   const handleSubmit = async (e) => {
@@ -38,8 +55,21 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await signInWithEmailAndPassword(auth, form.email, form.password);
-      router.push("/pages/dashboard");
+      const accountAuth = addAccountMode
+        ? await prepareAccountAuth(form.email)
+        : auth;
+      const credential = await signInWithEmailAndPassword(
+        accountAuth,
+        form.email,
+        form.password,
+      );
+
+      if (addAccountMode) {
+        saveAccount(credential.user, accountAuth.app.name);
+        reloadDashboardWithActiveAccount();
+      } else {
+        router.push("/pages/dashboard");
+      }
     } catch (error) {
       setErrorId(getAuthErrorMessageId(error, "auth.login.error.credentials"));
     } finally {
@@ -52,9 +82,16 @@ export default function LoginPage() {
     setGoogleLoading(true);
 
     try {
-      const model = new ModelFirestore();
-      await model.loginWithGoogle();
-      router.push("/pages/dashboard");
+      if (addAccountMode) {
+        const { user: googleUser, accountAuth } =
+          await signInWithGoogleAccount();
+        saveAccount(googleUser, accountAuth.app.name);
+        reloadDashboardWithActiveAccount();
+      } else {
+        const model = new ModelFirestore();
+        await model.loginWithGoogle();
+        router.push("/pages/dashboard");
+      }
     } catch (error) {
       setErrorId(getAuthErrorMessageId(error, "auth.login.error.google"));
     } finally {
@@ -124,6 +161,11 @@ export default function LoginPage() {
             <p className="mt-3 text-sm leading-6 text-slate-600">
               <FormattedMessage id="auth.login.description" />
             </p>
+            {addAccountMode && (
+              <p className="mt-3 rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-800">
+                <FormattedMessage id="auth.login.addAccountPrompt" />
+              </p>
+            )}
 
             <div className="mt-8 space-y-5">
               <div>

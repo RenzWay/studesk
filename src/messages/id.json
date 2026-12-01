@@ -44,6 +44,9 @@
 
   "sidebar.academicWorkspace": "Workspace akademik",
   "sidebar.accountSettings": "Pengaturan akun",
+  "sidebar.switchAccount": "Ganti akun",
+  "sidebar.noSavedAccounts": "Belum ada akun tersimpan",
+  "sidebar.addAccount": "Tambah akun",
   "sidebar.theme.dark": "Mode gelap",
   "sidebar.theme.light": "Mode terang",
   "sidebar.logout": "Keluar",
@@ -220,6 +223,7 @@
   "auth.login.badge": "Selamat datang kembali",
   "auth.login.title": "Masuk ke akunmu",
   "auth.login.description": "Gunakan email atau akun Google untuk kembali ke workspace kamu.",
+  "auth.login.addAccountPrompt": "Masuk dengan email dan kata sandi, atau pilih akun Google yang ingin ditambahkan.",
   "auth.login.passwordPlaceholder": "Masukkan kata sandi",
   "auth.login.submit": "Masuk",
   "auth.login.google": "Lanjut dengan Google",
